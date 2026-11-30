@@ -16,13 +16,10 @@ import closedPV2 from "./assets/closed-pv-2.svg?raw";
 export type TankState = "full" | "half" | "empty";
 
 export type PneumaticValveState =
-  | "open"
-  | "closedPV1"
-  | "closedPV2";
+  "open" | "closedPV1" | "closedPV2";
 
 export type EquipmentVisualState =
-  | TankState
-  | PneumaticValveState;
+  TankState | PneumaticValveState;
 
 const baseSymbols: Record<Equipment["kind"], string> = {
   tank,

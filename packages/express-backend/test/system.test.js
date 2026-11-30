@@ -111,12 +111,10 @@ describe("System: an editor saves a diagram and gets it back", () => {
     const editor = await signIn("editor@calpoly.edu");
 
     // Create
-    const created = await editor
-      .post("/api/diagrams")
-      .send({
-        name: "Cold-flow test",
-        diagram: tankWithSensor()
-      });
+    const created = await editor.post("/api/diagrams").send({
+      name: "Cold-flow test",
+      diagram: tankWithSensor()
+    });
     expect(created.status).toBe(201);
     const id = created.body.diagram.id;
     expect(created.body.diagram).toMatchObject({
@@ -174,13 +172,11 @@ describe("System: an editor saves a diagram and gets it back", () => {
     expect(v2.body.diagram.version).toBe(2);
 
     // A save based on the old version 1 is refused...
-    const stale = await editor
-      .put(`/api/diagrams/${id}`)
-      .send({
-        name: "Config B",
-        diagram: tankWithSensor(),
-        version: 1
-      });
+    const stale = await editor.put(`/api/diagrams/${id}`).send({
+      name: "Config B",
+      diagram: tankWithSensor(),
+      version: 1
+    });
     expect(stale.status).toBe(409);
     expect(stale.body.code).toBe("VERSION_CONFLICT");
 
@@ -226,13 +222,11 @@ describe("System: users without permission can't make changes", () => {
         .send({ name: "Draft", diagram: tankWithSensor() })
     ).body.diagram;
     const live = (
-      await editor
-        .post("/api/diagrams")
-        .send({
-          name: "Live",
-          diagram: tankWithSensor(),
-          active: true
-        })
+      await editor.post("/api/diagrams").send({
+        name: "Live",
+        diagram: tankWithSensor(),
+        active: true
+      })
     ).body.diagram;
 
     const operator = await signIn("operator@calpoly.edu");

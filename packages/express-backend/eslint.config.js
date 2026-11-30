@@ -10,11 +10,11 @@ export default [
       globals: { process: "readonly", console: "readonly" },
       parserOptions: {
         ecmaVersion: "latest",
-        sourceType: "module",
-      },
+        sourceType: "module"
+      }
     },
     rules: {
-      ...js.configs.recommended.rules,
-    },
-  },
+      ...js.configs.recommended.rules
+    }
+  }
 ];

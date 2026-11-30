@@ -68,7 +68,11 @@ describe("diagram configuration", () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues).toContainEqual(
       expect.objectContaining({
-        path: ["connections", example.connections.length, "target"],
+        path: [
+          "connections",
+          example.connections.length,
+          "target"
+        ],
         message: "A pipe can't connect a component to itself"
       })
     );

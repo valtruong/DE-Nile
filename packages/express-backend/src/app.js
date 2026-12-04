@@ -19,6 +19,10 @@ export function createApp({
   usersFile,
   appUrl = "http://localhost:5173",
   sessionSecret,
+  // Where sessions are kept. Defaults to memory, which is fine
+  // for one long-running server. On Vercel each request can
+  // land on a different instance, so pass a shared store.
+  sessionStore,
   mailer = createMailer(),
   allowedDomains = []
 }) {
@@ -46,12 +50,17 @@ export function createApp({
       path.join(path.dirname(usersFile), "diagrams.json")
     );
 
+  // Hosts like Vercel end HTTPS at a proxy in front of us. Trust
+  // it, so secure cookies are still sent in production.
+  app.set("trust proxy", 1);
+
   // Big diagrams can be a few hundred KB of JSON.
   app.use(express.json({ limit: "1mb" }));
   app.use(
     session({
       name: "denile.sid",
       secret: sessionSecret,
+      store: sessionStore,
       resave: false,
       saveUninitialized: false,
       cookie: {

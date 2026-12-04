@@ -47,8 +47,18 @@ export async function openUserStore(env = process.env) {
       inviteStore: await createMongoInviteStore(db),
       diagramStore: await createMongoDiagramStore(db),
       where: `MongoDB database "${db.databaseName}"`,
+      // Exposed so sessions can live in the same database.
+      mongo: { client, dbName: db.databaseName },
       close: () => client.close()
     };
+  }
+
+  // Vercel's file system is read-only, so JSON files can't
+  // hold accounts there.
+  if (env.VERCEL) {
+    throw new Error(
+      "Set MONGODB_URI in the Vercel project's Environment Variables."
+    );
   }
 
   const usersFile = env.USERS_FILE ?? DEFAULT_USERS_FILE;

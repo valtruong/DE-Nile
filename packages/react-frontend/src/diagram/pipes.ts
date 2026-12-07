@@ -32,11 +32,13 @@ export const DEFAULT_PALETTE: LinePalette = {
  * clearly apart for red-green and blue-yellow colour blindness, and at
  * least 3:1 against both the dark and light canvas.
  */
-export const COLOR_PRESETS: {
+export type ColorPreset = {
   id: string;
   label: string;
   colors: LinePalette;
-}[] = [
+};
+
+export const COLOR_PRESETS: ColorPreset[] = [
   { id: "default", label: "Default", colors: DEFAULT_PALETTE },
   {
     id: "colorblind",
@@ -53,9 +55,15 @@ export function sameColor(a: unknown, b: unknown) {
   return String(a).toLowerCase() === String(b).toLowerCase();
 }
 
-/** The preset a palette matches exactly, or undefined for a custom one. */
-export function presetFor(palette: LinePalette) {
-  return COLOR_PRESETS.find((preset) =>
+/**
+ * The preset a palette matches exactly, or undefined for unsaved colours.
+ * Built-in presets are checked first, then any the user saved.
+ */
+export function presetFor(
+  palette: LinePalette,
+  saved: ColorPreset[] = []
+) {
+  return [...COLOR_PRESETS, ...saved].find((preset) =>
     LINE_TYPES.every((type) =>
       sameColor(preset.colors[type.id], palette[type.id])
     )
@@ -123,6 +131,87 @@ export function savePalette(palette: LinePalette) {
   } catch {
     // Not saving is harmless.
   }
+}
+
+const PRESETS_KEY = "denile.colorPresets";
+
+function isPalette(raw: unknown): raw is LinePalette {
+  return (
+    typeof raw === "object" &&
+    raw !== null &&
+    LINE_TYPES.every((type) =>
+      HEX.test(
+        String((raw as Record<string, unknown>)[type.id])
+      )
+    )
+  );
+}
+
+/** Colour presets the user saved in this browser. */
+export function loadSavedPresets(): ColorPreset[] {
+  try {
+    const raw: unknown = JSON.parse(
+      window.localStorage.getItem(PRESETS_KEY) ?? "[]"
+    );
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter(
+        (item) =>
+          item &&
+          typeof item.id === "string" &&
+          typeof item.label === "string" &&
+          isPalette(item.colors)
+      )
+      .map((item) => ({
+        id: item.id,
+        label: item.label,
+        colors: {
+          fuel: item.colors.fuel,
+          oxidizer: item.colors.oxidizer,
+          gn2: item.colors.gn2
+        }
+      }));
+  } catch {
+    // Storage can be blocked; no saved presets then.
+    return [];
+  }
+}
+
+export function saveSavedPresets(presets: ColorPreset[]) {
+  try {
+    window.localStorage.setItem(
+      PRESETS_KEY,
+      JSON.stringify(presets)
+    );
+  } catch {
+    // Not saving is harmless.
+  }
+}
+
+/**
+ * Add a named preset for the given colours. Returns the new list, or an
+ * error message when the name is empty or already taken.
+ */
+export function addPreset(
+  presets: ColorPreset[],
+  name: string,
+  colors: LinePalette
+):
+  | { presets: ColorPreset[]; preset: ColorPreset }
+  | { error: string } {
+  const label = name.trim();
+  if (!label) return { error: "Give the preset a name" };
+  const taken = [...COLOR_PRESETS, ...presets].some(
+    (preset) =>
+      preset.label.toLowerCase() === label.toLowerCase()
+  );
+  if (taken) return { error: `"${label}" already exists` };
+  const preset: ColorPreset = {
+    id: `saved-${Date.now().toString(36)}`,
+    label,
+    colors: { ...colors }
+  };
+  return { presets: [...presets, preset], preset };
 }
 
 /** Reuse the colour of a pipe already touching the component, if there is one. */

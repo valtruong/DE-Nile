@@ -281,6 +281,38 @@
   border: 1px solid var(--editor-line);
   border-radius: 6px;
 }
+.denile-palette__preset-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.denile-palette__preset-form input {
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--pid-stroke);
+  background: transparent;
+  border: 1px solid var(--editor-line);
+  border-radius: 6px;
+}
+.denile-palette__preset-actions {
+  display: flex;
+  gap: 6px;
+}
+.denile-palette__preset-actions button {
+  flex: 1;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--pid-stroke);
+  background: transparent;
+  border: 1px solid var(--editor-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.denile-palette__preset-actions button:hover {
+  border-color: var(--pid-stroke);
+}
 .denile-theme--dark .denile-palette__scheme select {
   color-scheme: dark;
 }

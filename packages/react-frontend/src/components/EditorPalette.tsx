@@ -3,10 +3,14 @@ import { EquipmentSymbol } from "@de-nile/pid-viewer";
 import { equipmentKinds } from "../diagram/equipmentKinds";
 import { PALETTE } from "../diagram/palette";
 import {
+  addPreset,
   COLOR_PRESETS,
   LINE_TYPES,
+  loadSavedPresets,
   presetFor,
   sameColor,
+  saveSavedPresets,
+  type ColorPreset,
   type LinePalette,
   type LineTypeId
 } from "../diagram/pipes";
@@ -44,8 +48,36 @@ export function EditorPalette({
   palette: LinePalette;
   onPalette: (palette: LinePalette) => void;
 }) {
-  const preset = presetFor(palette);
+  // Presets the user saved; this browser remembers them.
+  const [saved, setSaved] =
+    useState<ColorPreset[]>(loadSavedPresets);
+  const preset = presetFor(palette, saved);
+  const isSaved = saved.some((item) => item.id === preset?.id);
   const [clash, setClash] = useState("");
+  // Name typed for a new preset; null while the name box is closed.
+  const [newName, setNewName] = useState<string | null>(null);
+  const [nameError, setNameError] = useState("");
+
+  function updateSaved(next: ColorPreset[]) {
+    setSaved(next);
+    saveSavedPresets(next);
+  }
+
+  function savePreset() {
+    const result = addPreset(saved, newName ?? "", palette);
+    if ("error" in result) {
+      setNameError(result.error);
+      return;
+    }
+    updateSaved(result.presets);
+    setNewName(null);
+    setNameError("");
+  }
+
+  function deletePreset() {
+    if (!preset || !isSaved) return;
+    updateSaved(saved.filter((item) => item.id !== preset.id));
+  }
 
   function setColor(id: LineTypeId, color: string) {
     const other = LINE_TYPES.find(
@@ -123,7 +155,7 @@ export function EditorPalette({
         <select
           value={preset?.id ?? "custom"}
           onChange={(event) => {
-            const chosen = COLOR_PRESETS.find(
+            const chosen = [...COLOR_PRESETS, ...saved].find(
               (item) => item.id === event.target.value
             );
             if (chosen) {
@@ -132,6 +164,11 @@ export function EditorPalette({
             }
           }}>
           {COLOR_PRESETS.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
+            </option>
+          ))}
+          {saved.map((item) => (
             <option key={item.id} value={item.id}>
               {item.label}
             </option>
@@ -145,6 +182,65 @@ export function EditorPalette({
       </label>
       {clash && (
         <span className="denile-field__error">{clash}</span>
+      )}
+
+      {newName === null ? (
+        <div className="denile-palette__preset-actions">
+          {!preset && (
+            <button
+              type="button"
+              onClick={() => {
+                setNewName("");
+                setNameError("");
+              }}>
+              Save as preset
+            </button>
+          )}
+          {isSaved && (
+            <button
+              type="button"
+              aria-label={`Delete preset ${preset?.label}`}
+              onClick={deletePreset}>
+              Delete preset
+            </button>
+          )}
+        </div>
+      ) : (
+        <form
+          className="denile-palette__preset-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            savePreset();
+          }}>
+          <input
+            type="text"
+            autoFocus
+            maxLength={40}
+            placeholder="Preset name"
+            aria-label="Preset name"
+            value={newName}
+            onChange={(event) => {
+              setNewName(event.target.value);
+              setNameError("");
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setNewName(null);
+            }}
+          />
+          <div className="denile-palette__preset-actions">
+            <button type="submit">Save</button>
+            <button
+              type="button"
+              onClick={() => setNewName(null)}>
+              Cancel
+            </button>
+          </div>
+          {nameError && (
+            <span className="denile-field__error">
+              {nameError}
+            </span>
+          )}
+        </form>
       )}
     </aside>
   );

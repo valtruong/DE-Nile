@@ -46,12 +46,12 @@ export const portDefs: Record<SymbolKind, PortDef[]> = {
     }
   ],
   pneumaticValve: [
-    { id: "left", position: Position.Left, top: 57, left: 8 },
+    { id: "left", position: Position.Left, top: 57, left: 12 },
     {
       id: "right",
       position: Position.Right,
       top: 55.5,
-      left: 58
+      left: 60
     }
   ],
   checkValve: [
@@ -59,13 +59,13 @@ export const portDefs: Record<SymbolKind, PortDef[]> = {
       id: "left",
       position: Position.Left,
       top: 51.5,
-      left: 30
+      left: 25
     },
     {
       id: "right",
       position: Position.Right,
       top: 51.5,
-      left: 55
+      left: 69
     }
   ],
   pressureTransducer: [

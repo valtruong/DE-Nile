@@ -1,20 +1,7 @@
 <svg width="45" height="18" viewBox="0 0 45 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="9.5" cy="2.5" r="2.5" fill="var(--pid-stroke)"/>
-
-  <line
-    y1="9.5"
-    x2="10"
-    y2="9.5"
-    stroke="var(--pid-stroke)"
-  />
-
-  <line
-    x1="35"
-    y1="9.5"
-    x2="45"
-    y2="9.5"
-    stroke="var(--pid-stroke)"
-  />
+  <!-- Connection dots: one on each side, level with the pipe -->
+  <circle cx="6.2" cy="10" r="2.5" fill="var(--pid-stroke)"/>
+  <circle cx="38.3" cy="10" r="2.5" fill="var(--pid-stroke)"/>
 
   <line
     x1="9.75"

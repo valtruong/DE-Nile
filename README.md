@@ -11,6 +11,16 @@ equipment states from the dashboard's data feed.
 - Product Owner: Stella Daoud
 - Software Lead: Emilia Vu
 
+## Live Demo
+
+[Open the hosted demo](https://de-nile.vercel.app/?pipelineDemo=1).
+No account is required. Choose **Continue as demo editor** to work
+with a sample diagram, or **Continue as demo admin** to open
+Users & Roles. Refreshing resets demo changes.
+
+[Open the deployed app](https://de-nile.vercel.app/) to sign in
+with a team account.
+
 ## Development
 
 Use Node.js 22.12 or later and npm. From the repository root,

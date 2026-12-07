@@ -34,14 +34,20 @@ export function exportFileName(
 export function legendEntries(
   diagram: Diagram
 ): { color: string; name: string }[] {
-  const seen = new Map<string, string>();
+  const entries = new Map<
+    string,
+    { color: string; name: string }
+  >();
   for (const connection of diagram.connections) {
     const color = connection.color.toLowerCase();
-    if (!seen.has(color)) {
-      seen.set(color, LINE_NAMES[color] ?? "Other line");
-    }
+    const name =
+      connection.legendLabel ??
+      connection.label ??
+      LINE_NAMES[color] ??
+      "Other line";
+    entries.set(JSON.stringify([color, name]), { color, name });
   }
-  return [...seen].map(([color, name]) => ({ color, name }));
+  return [...entries.values()];
 }
 
 /** The JSON file: the shared P&ID format, ready to import again. */

@@ -8,7 +8,7 @@ import {
 } from "react";
 import type { Edge } from "@xyflow/react";
 import type { LinePalette } from "./pipes";
-import type { SymbolNode } from "./types";
+import type { DiagramEdge, SymbolNode } from "./types";
 
 type Snapshot = {
   nodes: SymbolNode[];
@@ -26,7 +26,7 @@ const MERGE_MS = 400;
  */
 export function signature(
   nodes: SymbolNode[],
-  edges: Edge[],
+  edges: DiagramEdge[],
   palette: LinePalette
 ) {
   return JSON.stringify({
@@ -44,6 +44,8 @@ export function signature(
       edge.sourceHandle,
       edge.targetHandle,
       edge.style?.stroke,
+      edge.style?.strokeWidth,
+      edge.legendLabel,
       edge.label
     ])
   });

@@ -66,6 +66,7 @@ export function diagramNodes(diagram: Diagram): SymbolNode[] {
     data: {
       kind: editorKinds[item.kind],
       label: item.label,
+      orientation: item.orientation,
       binding: item.binding
     }
   }));
@@ -79,6 +80,7 @@ export function diagramEdges(diagram: Diagram) {
     sourceHandle: edge.sourceHandle,
     targetHandle: edge.targetHandle,
     label: edge.label,
+    legendLabel: edge.legendLabel,
     type: "step",
     style: {
       stroke: edge.color,

@@ -156,16 +156,14 @@
 .denile-steps__done {
   color: var(--pid-state-open);
 }
-.denile-steps__later {
-  color: var(--pid-muted);
-}
 .denile-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-bottom: 8px;
 }
-.denile-field label {
+.denile-field label,
+.denile-field > span:first-child {
   font-size: 12px;
   font-weight: 600;
 }
@@ -319,4 +317,35 @@
 .denile-palette__scheme select option {
   color: var(--pid-stroke);
   background: var(--pid-surface);
+}
+
+.denile-binding-section {
+  border-top: 1px solid var(--editor-line);
+  padding-top: 10px;
+}
+
+.denile-binding-section summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.denile-field__hint {
+  margin: 8px 0;
+  color: var(--pid-muted);
+  overflow-wrap: anywhere;
+}
+
+.denile-binding__state {
+  min-width: 0;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--editor-line);
+  border-radius: 6px;
+}
+
+.denile-binding__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

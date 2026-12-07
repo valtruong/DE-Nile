@@ -85,6 +85,7 @@ function SymbolLayoutNode(props: NodeProps<EquipmentNode>) {
         kind: equipment.kind,
         label: equipment.label,
         binding: equipment.binding,
+        orientation: equipment.orientation,
         reading,
         symbol,
         visualState: state
@@ -222,6 +223,7 @@ export function PIDViewer({
       item.kind,
       item.label,
       item.position,
+      item.orientation,
       measurements[item.id]
     ]),
     diagram?.connections.map((connection) => [

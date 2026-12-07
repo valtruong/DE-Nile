@@ -6,10 +6,8 @@ import {
   useRef,
   useState
 } from "react";
-import {
-  getDiagram,
-  type SavedDiagram
-} from "../diagram/diagramApi";
+import type { SavedDiagram } from "../diagram/diagramApi";
+import { useDiagramApi } from "../diagram/DiagramApiContext";
 import { diagramToCanvas } from "../diagram/diagramFormat";
 import {
   composePage,
@@ -67,6 +65,7 @@ export function ExportDialog({
   diagramId: string;
   onClose: () => void;
 }) {
+  const { getDiagram } = useDiagramApi();
   const [saved, setSaved] = useState<SavedDiagram | null>(null);
   const [loadError, setLoadError] = useState<string | null>(
     null
@@ -86,7 +85,7 @@ export function ExportDialog({
     getDiagram(diagramId).then(setSaved, (err) =>
       setLoadError(errorText(err))
     );
-  }, [diagramId]);
+  }, [diagramId, getDiagram]);
 
   // What gets drawn: no live-reading placeholders, and no labels
   // if the user turned them off.
@@ -97,6 +96,7 @@ export function ExportDialog({
       ...node,
       data: {
         kind: node.data.kind,
+        orientation: node.data.orientation,
         label: labels ? node.data.label : ""
       }
     }));

@@ -7,7 +7,7 @@ import {
 import { useAuth } from "../auth/AuthContext";
 import { canEdit } from "../auth/roles";
 import { DiagramView } from "../components/DiagramView";
-import { createDiagram } from "../diagram/diagramApi";
+import { useDiagramApi } from "../diagram/DiagramApiContext";
 import { diagramToCanvas } from "../diagram/diagramFormat";
 import {
   ImportError,
@@ -229,6 +229,7 @@ function ReviewStep({
   onBack: () => void;
   onImported: (id: string) => void;
 }) {
+  const { createDiagram } = useDiagramApi();
   const [fixes, setFixes] = useState<ImportFixes>(noFixes);
   const [name, setName] = useState(draft.name);
   const [showAll, setShowAll] = useState(false);

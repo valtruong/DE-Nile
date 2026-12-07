@@ -147,3 +147,20 @@
     margin-left: -12px;
   }
 }
+
+.app-header-profile {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.app-header-profile:hover,
+.app-header-profile[aria-current="page"] {
+  background: #627086;
+}
+
+.app-header-profile:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 2px;
+}

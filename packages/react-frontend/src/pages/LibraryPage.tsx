@@ -9,13 +9,8 @@ import { useAuth } from "../auth/AuthContext";
 import { canEdit } from "../auth/roles";
 import { ExportDialog } from "../components/ExportDialog";
 import { Modal } from "../components/Modal";
-import {
-  activateDiagram,
-  deactivateDiagram,
-  deleteDiagram,
-  listDiagrams,
-  type DiagramSummary
-} from "../diagram/diagramApi";
+import type { DiagramSummary } from "../diagram/diagramApi";
+import { useDiagramApi } from "../diagram/DiagramApiContext";
 import "./LibraryPage.css";
 
 // Issue #51 / storyboard 1.2 and 2.1: every saved diagram in one
@@ -54,6 +49,7 @@ export function LibraryPage({
   onImport: () => void;
 }) {
   const { role } = useAuth();
+  const { listDiagrams, activateDiagram } = useDiagramApi();
   const editor = role !== null && canEdit(role);
   const [diagrams, setDiagrams] = useState<
     DiagramSummary[] | null
@@ -79,7 +75,7 @@ export function LibraryPage({
         },
         (err) => setLoadError(errorText(err))
       ),
-    []
+    [listDiagrams]
   );
 
   useEffect(() => {
@@ -403,6 +399,7 @@ function DeactivateDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const { deactivateDiagram } = useDiagramApi();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -461,6 +458,7 @@ function DeleteDialog({
   onClose: () => void;
   onDeleted: () => void;
 }) {
+  const { deleteDiagram } = useDiagramApi();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 

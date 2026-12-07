@@ -1,7 +1,11 @@
 # DE-Nile
 
-P&ID viewer for the NILE/RiverDash dashboard, with a planned
-standalone editor.
+DE-Nile is a piping and instrumentation diagram (P&ID) editor
+and read-only viewer for Cal Poly Space Systems' NILE test
+stand. Editors can place and connect equipment, configure
+telemetry bindings, and save or export diagrams. The viewer
+embeds in RiverDash and displays pressure readings and
+equipment states from the dashboard's data feed.
 
 - Scrum Master: Valerie Truong
 - Product Owner: Stella Daoud
@@ -9,22 +13,57 @@ standalone editor.
 
 ## Development
 
-Use Node.js 22.12+ (or a newer supported release).
+Use Node.js 22.12 or later and npm. From the repository root,
+install dependencies and build the shared viewer package:
 
 ```sh
 npm ci
-npm exec --workspace=de-nile -- playwright install chromium
-npm run build
-npm test
-npm run lint
+npm ci --prefix packages/express-backend
+npm run build --workspace=@de-nile/pid-viewer
+```
+
+Copy the backend environment template and set
+`SESSION_SECRET` to a new random value. Keep the generated
+secret in your untracked local `.env`.
+
+```sh
+cp packages/express-backend/.env.example packages/express-backend/.env
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Start the backend in one terminal and the frontend in another:
+
+```sh
+npm run dev --prefix packages/express-backend
 npm run dev --workspace=de-nile
 ```
 
-The default frontend retains the team’s existing canvas. Open
-`/?viewerDemo=1` for the original diagram styling with simulated
-pressure readings and valve states beneath the equipment labels. Turn off
-simulation to see unavailable-data behavior. The demo never
-connects to hardware.
+Open **http://localhost:5173**. The frontend forwards API
+requests to the backend on port 8000. Leave `MONGODB_URI` and
+`SMTP_HOST` blank to use local JSON storage and see
+verification codes in the backend terminal. Sign up with an
+allowed email address (Cal Poly by default), verify the code,
+and use the backend's role script to give your local account
+editor access:
+
+```sh
+npm run set-role --prefix packages/express-backend -- --email you@calpoly.edu --role editor
+```
+
+Use your signup email in that command. The backend guide
+covers shared MongoDB, email, and admin accounts.
+[Backend setup](packages/express-backend/README.md)
+
+To demo the whole editor workflow without an account or backend,
+open `/?pipelineDemo=1` and choose **Continue as demo editor**.
+Open the sample, make edits, save, reopen, and export. Choose
+**Preview saved diagram** to open the packaged RiverDash viewer
+with simulated telemetry, or load the downloaded JSON in that
+preview. In **Profile & teams**, switch between Operator,
+Editor, and Admin. Choose **Continue as demo admin** at sign-in
+to open Users & Roles directly. Demo admins can create teams, manage
+sample members, and save practice invites. Refreshing resets
+the demo's changes.
 
 ## Repository Structure
 
@@ -103,10 +142,7 @@ files are omitted for readability.
   table.
 
 Treat `dist/` and npm package tarballs as generated output.
-Change source files and rebuild rather than editing generated
-files directly. The standalone diagram editor remains planned;
-the existing canvas and demo do not constitute a complete
-editor.
+Rebuild the viewer package after changing its source files.
 
 ## RiverDash integration handoff
 
@@ -135,10 +171,13 @@ npm run build
 npm test
 ```
 
-`npm test` runs the frontend and viewer Vitest tests, the Playwright
-browser tests, and the backend tests. To run one part at a time:
+`npm test` runs Vitest unit tests, the Jest sign-in component
+test, Playwright browser tests, and backend tests. The Jest
+test drives email and password inputs, the password visibility
+toggle, sign-in error handling, and guest access.
 
 ```sh
+npm run test:jest                                 # Sign-in component
 npm run test --workspace=de-nile                  # react-frontend
 npm run test --workspace=@de-nile/pid-viewer      # pid-viewer
 npm test --prefix packages/express-backend        # all backend tests
@@ -276,6 +315,7 @@ and tests we would add next.
 
 - [P&ID data format](docs/data-format.md)
 - [Viewer package and RiverDash integration](packages/pid-viewer/README.md)
+- [Software Requirements Document](DE-Nile-SRD.docx)
 - [Project specification](SPEC.md)
 - [Confirmed project context](project-context.md)
 - [Contribution guidelines](contributing.md)

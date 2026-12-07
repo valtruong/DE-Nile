@@ -1,6 +1,6 @@
 # Testing
 
-We use Vitest for unit tests and Playwright for browser tests. For TE7,
+We use Vitest and Jest for unit tests and Playwright for browser tests. For TE7,
 we focused on Part II (unit testing) and Part IV (UI testing): checking
 how equipment readings are displayed and what happens when updates stop.
 
@@ -21,9 +21,10 @@ those are installed, these tests can run offline.
 
 | Command | What it runs |
 | --- | --- |
-| `npm test` | Frontend and viewer Vitest tests, browser tests, then backend tests |
+| `npm test` | Frontend and viewer Vitest tests, the Jest component test, browser tests, then backend tests |
 | `npm run test:unit` | Vitest tests in the frontend and viewer packages |
-| `npm run test:ui` | The two Playwright tests in Chromium |
+| `npm run test:jest` | Stateful React sign-in component test |
+| `npm run test:ui` | Playwright tests in Chromium, including monitoring, edit/save/export, and demo access roles |
 | `npm run build` | Production builds of the viewer and frontend |
 | `npm run lint` | Lint checks for both packages |
 

@@ -1,5 +1,5 @@
 import type { Binding, Reading } from "@de-nile/pid-viewer";
-import type { Node } from "@xyflow/react";
+import type { Edge, Node } from "@xyflow/react";
 import type { Orientation } from "./orientation";
 import type { LabelSlot } from "./labelPlacement";
 
@@ -37,3 +37,5 @@ export type SymbolNodeData = {
 };
 
 export type SymbolNode = Node<SymbolNodeData, "pidSymbol">;
+
+export type DiagramEdge = Edge & { legendLabel?: string };

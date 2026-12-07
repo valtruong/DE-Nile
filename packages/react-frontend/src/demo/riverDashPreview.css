@@ -1,0 +1,307 @@
+.river-preview {
+  --console-bg: #171819;
+  --console-panel: #232526;
+  --console-raised: #2c2f31;
+  --console-rule: #424648;
+  --console-text: #f1f1ed;
+  --console-muted: #afb3b5;
+  --console-accent: #f2a65f;
+  min-height: 100dvh;
+  background: var(--console-bg);
+  color: var(--console-text);
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+
+.river-preview-console,
+.river-preview-identity,
+.river-preview-handoff,
+.river-preview-pid-header,
+.river-preview-pid-heading,
+.river-preview-tools {
+  display: flex;
+  align-items: center;
+}
+
+.river-preview-console {
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 13px max(18px, env(safe-area-inset-right)) 13px
+    max(18px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--console-rule);
+  background: #202223;
+}
+
+.river-preview-identity {
+  gap: 12px;
+}
+
+.river-preview-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 2px solid var(--console-accent);
+  border-radius: 5px 5px 5px 0;
+  position: relative;
+}
+.river-preview-mark::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--console-accent);
+  border-radius: 2px;
+}
+
+.river-preview-brand {
+  color: var(--console-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.river-preview h1 {
+  margin: 1px 0 0;
+  color: var(--console-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.river-preview-handoff,
+.river-preview-tools {
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.river-preview-handoff label,
+.river-preview-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.river-preview-handoff label {
+  flex-wrap: wrap;
+}
+.river-preview-handoff [role="status"] {
+  color: var(--console-muted);
+  overflow-wrap: anywhere;
+}
+.river-preview-handoff [role="alert"] {
+  color: #fca5a5;
+}
+.river-preview button,
+.river-preview select,
+.river-preview .river-preview-file {
+  padding: 4px 8px;
+  border: 1px solid var(--console-rule);
+  border-radius: 5px;
+  background-color: var(--console-raised);
+  color: var(--console-text);
+  font: inherit;
+}
+.river-preview button,
+.river-preview-file {
+  cursor: pointer;
+}
+.river-preview button:hover,
+.river-preview .river-preview-file:hover {
+  border-color: var(--console-accent);
+}
+.river-preview-file {
+  position: relative;
+}
+.river-preview-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.river-preview-file:focus-within {
+  outline: 2px solid var(--console-accent);
+  outline-offset: 2px;
+}
+.river-preview :is(button, input, select):focus-visible {
+  outline: 2px solid var(--console-accent);
+  outline-offset: 2px;
+}
+.river-preview input[type="checkbox"] {
+  accent-color: var(--console-accent);
+}
+
+.river-preview-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 24%);
+  align-items: start;
+  gap: 14px;
+  max-width: 1800px;
+  margin-inline: auto;
+  padding: 14px 18px 18px;
+}
+
+.river-preview-main,
+.river-preview-sidebar,
+.river-preview-support {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.river-preview-support {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.river-preview-module {
+  min-width: 0;
+  border: 1px solid var(--console-rule);
+  border-radius: 6px;
+  background: var(--console-panel);
+  overflow: hidden;
+}
+.river-preview-pid-header,
+.river-preview-module-title {
+  background: var(--console-raised);
+  border-bottom: 1px solid var(--console-rule);
+}
+.river-preview-pid-header {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+}
+.river-preview-pid-heading {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.river-preview-pid-heading h2,
+.river-preview-module-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.river-preview-pid-heading span {
+  color: var(--console-muted);
+  overflow-wrap: anywhere;
+}
+.river-preview-simulation {
+  flex: none;
+  color: var(--console-accent);
+  font-size: 11px;
+}
+.river-preview-tools {
+  padding: 7px 10px;
+}
+.river-preview-stage {
+  display: grid;
+  justify-items: stretch;
+  padding: 0 8px;
+}
+.river-preview-stage .demo-canvas {
+  height: clamp(370px, 57vh, 690px);
+  min-height: 0;
+  border: 1px solid var(--console-rule);
+  border-radius: 4px;
+  background: var(--console-bg);
+}
+.river-preview-stage .demo-canvas--compact {
+  height: 240px;
+}
+.river-preview-stage .demo-canvas--wide {
+  height: 220px;
+}
+.river-preview-stage .demo-canvas--compact .denile-readings {
+  right: 7px;
+  bottom: 8px;
+  padding: 5px 7px;
+  font-size: 11px;
+}
+.river-preview-stage .denile-theme--light {
+  color-scheme: light;
+}
+.river-preview-module-footer {
+  color: var(--console-muted);
+}
+
+.river-preview-module-title {
+  padding: 8px 10px;
+}
+.river-preview-placeholder-body {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  color: var(--console-muted);
+}
+.river-preview-placeholder-body p,
+.river-preview-rows,
+.river-preview-rows dd {
+  margin: 0;
+}
+.river-preview-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--console-rule);
+}
+.river-preview-rows > div:last-child {
+  border-bottom: 0;
+}
+.river-preview-rows dd {
+  color: var(--console-text);
+  text-align: right;
+}
+.river-preview-graph {
+  min-height: 56px;
+  border-inline-start: 1px solid var(--console-rule);
+  border-block-end: 1px solid var(--console-rule);
+  background:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 19px,
+      #303335 19px 20px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 13px,
+      #303335 13px 14px
+    );
+}
+.river-preview-log {
+  display: grid;
+  gap: 8px;
+  padding: 6px 0;
+}
+.river-preview-log span {
+  width: 65%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--console-rule);
+}
+.river-preview-log span:nth-child(2) {
+  width: 46%;
+}
+.river-preview-log span:nth-child(3) {
+  width: 56%;
+}
+
+@media (max-width: 850px) {
+  .river-preview-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .river-preview-sidebar {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, 210px), 1fr)
+    );
+  }
+}
+@media (max-width: 500px) {
+  .river-preview-console,
+  .river-preview-workspace {
+    padding-inline: 10px;
+  }
+  .river-preview-support {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .river-preview-pid-header {
+    align-items: flex-start;
+  }
+}

@@ -87,7 +87,7 @@ it("shows unavailable before data and stale after silence instead of a current v
   expect(html).not.toContain("Open");
 });
 
-it("keeps Valerie's valve state label without adding a duplicate telemetry label", () => {
+it("shows the configured valve state label once", () => {
   const html = render({
     kind: "pneumaticValve",
     label: "PV101",
@@ -95,9 +95,8 @@ it("keeps Valerie's valve state label without adding a duplicate telemetry label
     binding: simulatedBindings["pneumatic-valve1"],
     reading: { status: "available", value: "closed" }
   });
-  expect(html).toContain("CLOSED");
-  expect(html.match(/>CLOSED</g)).toHaveLength(1);
-  expect(html).not.toContain(">Closed<");
+  expect(html.match(/>Closed</g)).toHaveLength(1);
+  expect(html).not.toContain(">CLOSED<");
 });
 
 it("rotates the artwork and moves its ports without changing handle ids", () => {

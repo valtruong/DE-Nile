@@ -641,6 +641,7 @@ function DiagramCanvas({
           lineType={lineType}
           palette={palette}
           selectedPipes={edges.filter((edge) => edge.selected)}
+          setEdges={setEdges}
           onLineType={chooseLineType}
         />
       )}

@@ -3,9 +3,13 @@ import {
   type Diagram,
   type Equipment
 } from "@de-nile/pid-viewer";
-import type { Edge } from "@xyflow/react";
 import { equipmentKinds } from "./equipmentKinds";
-import type { SymbolKind, SymbolNode } from "./types";
+import { isDefaultOrientation } from "./orientation";
+import type {
+  DiagramEdge,
+  SymbolKind,
+  SymbolNode
+} from "./types";
 
 // The editor works with React Flow nodes and edges; saved
 // diagrams use the team's shared P&ID configuration v1 (see
@@ -13,7 +17,10 @@ import type { SymbolKind, SymbolNode } from "./types";
 // that translates between them, so saving, loading, the library
 // and import all agree on one format.
 
-export type Canvas = { nodes: SymbolNode[]; edges: Edge[] };
+export type Canvas = {
+  nodes: SymbolNode[];
+  edges: DiagramEdge[];
+};
 
 const DEFAULT_PIPE = "#667085";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -25,17 +32,20 @@ const kindFromEquipment = Object.fromEntries(
 ) as Record<Equipment["kind"], SymbolKind>;
 
 /** How a pipe of a given color is drawn on the canvas. */
-export function pipeStyle(color: string = DEFAULT_PIPE) {
+export function pipeStyle(
+  color: string = DEFAULT_PIPE,
+  strokeWidth = 2
+) {
   return {
     type: "step",
     pathOptions: { borderRadius: 0 },
     // Wide invisible hit area so a thin pipe is easy to click.
     interactionWidth: 24,
-    style: { stroke: color, strokeWidth: 3 }
+    style: { stroke: color, strokeWidth }
   };
 }
 
-function pipeColor(edge: Edge): string {
+function pipeColor(edge: DiagramEdge): string {
   const stroke = edge.style?.stroke;
   return typeof stroke === "string" && HEX_COLOR.test(stroke)
     ? stroke
@@ -63,6 +73,10 @@ export function canvasToDiagram(
         x: Math.round(node.position.x * 100) / 100,
         y: Math.round(node.position.y * 100) / 100
       },
+      ...(node.data.orientation &&
+      !isDefaultOrientation(node.data.orientation)
+        ? { orientation: node.data.orientation }
+        : {}),
       ...(node.data.binding
         ? { binding: node.data.binding }
         : {})
@@ -79,6 +93,12 @@ export function canvasToDiagram(
         : {}),
       ...(typeof edge.label === "string" && edge.label
         ? { label: edge.label }
+        : {}),
+      ...(edge.legendLabel?.trim()
+        ? { legendLabel: edge.legendLabel }
+        : {}),
+      ...(typeof edge.style?.strokeWidth === "number"
+        ? { strokeWidth: edge.style.strokeWidth }
         : {}),
       color: pipeColor(edge),
       routing: "orthogonal"
@@ -97,6 +117,9 @@ export function diagramToCanvas(input: unknown): Canvas {
       data: {
         kind: kindFromEquipment[item.kind],
         label: item.label,
+        ...(item.orientation
+          ? { orientation: item.orientation }
+          : {}),
         ...(item.binding ? { binding: item.binding } : {})
       }
     })),
@@ -107,7 +130,10 @@ export function diagramToCanvas(input: unknown): Canvas {
       sourceHandle: connection.sourceHandle ?? null,
       targetHandle: connection.targetHandle ?? null,
       ...(connection.label ? { label: connection.label } : {}),
-      ...pipeStyle(connection.color)
+      ...(connection.legendLabel
+        ? { legendLabel: connection.legendLabel }
+        : {}),
+      ...pipeStyle(connection.color, connection.strokeWidth)
     }))
   };
 }

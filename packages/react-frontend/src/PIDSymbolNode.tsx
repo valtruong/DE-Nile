@@ -30,8 +30,10 @@ import {
 } from "./diagram/orientation";
 
 function ValveStateLabel({
-  state
+  state,
+  display
 }: {
+  display?: ReturnType<typeof formatReading>;
   state: "open" | "closedPV1" | "closedPV2" | undefined;
 }) {
   if (!state) return null;
@@ -55,11 +57,11 @@ function ValveStateLabel({
     <div
       style={{
         marginTop: "4px",
-        color: details.color,
+        color: display?.color ?? details.color,
         fontSize: "11px",
         fontWeight: 700
       }}>
-      {details.label}
+      {display?.text ?? details.label}
     </div>
   );
 }
@@ -299,7 +301,10 @@ function PIDSymbolNode({ data }: NodeProps<SymbolNode>) {
               inset={labelInset(data.kind, orientation)}>
               <div>{data.label}</div>
               {data.kind === "pneumaticValve" && (
-                <ValveStateLabel state={valveState} />
+                <ValveStateLabel
+                  state={valveState}
+                  display={display}
+                />
               )}
               {display &&
                 !(
@@ -363,7 +368,10 @@ function PIDSymbolNode({ data }: NodeProps<SymbolNode>) {
       {labelIsDefault && data.kind === "pneumaticValve" && (
         // Reserve the status line so stale/unavailable transitions keep ports fixed.
         <div style={{ height: "19px", display: "flow-root" }}>
-          <ValveStateLabel state={valveState} />
+          <ValveStateLabel
+            state={valveState}
+            display={display}
+          />
         </div>
       )}
       {labelIsDefault &&

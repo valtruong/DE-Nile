@@ -132,6 +132,12 @@ export function SignInPage({
           Continue as viewer (read-only)
         </button>
 
+        <p className="signin-switch">
+          <a className="signin-link" href="?pipelineDemo=1">
+            Try the editor demo
+          </a>
+        </p>
+
         <p className="signin-note">
           Viewers can watch live data but can't move, delete or
           reconnect anything. DE-Nile never sends commands to

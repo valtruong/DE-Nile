@@ -12,14 +12,15 @@
   "scripts": {
     "format": "prettier --write .",
     "build": "npm run build --workspace=@de-nile/pid-viewer && npm run build --workspace=de-nile",
-    "test": "npm run test:unit && npm run test:ui && npm test --prefix packages/express-backend",
+    "test": "npm run test:unit && npm run test:jest && npm run test:ui && npm test --prefix packages/express-backend",
     "lint": "npm run lint --workspaces && npm run lint --prefix packages/express-backend && prettier --check .",
     "test:riverdash": "node scripts/check-riverdash.mjs",
     "test:riverdash:websocket": "node scripts/check-riverdash-websocket.mjs",
     "test:unit": "npm run test:unit --workspaces --if-present",
     "test:ui": "npm run test:ui --workspace=de-nile",
     "pretest:unit": "npm run build --workspace=@de-nile/pid-viewer",
-    "pretest:ui": "npm run build --workspace=@de-nile/pid-viewer"
+    "pretest:ui": "npm run build --workspace=@de-nile/pid-viewer",
+    "test:jest": "npm run test:jest --workspace=de-nile"
   },
   "private": true,
   "workspaces": [

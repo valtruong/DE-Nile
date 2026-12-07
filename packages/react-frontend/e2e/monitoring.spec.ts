@@ -38,7 +38,7 @@ async function openMonitoring(page: Page) {
     })
   ).toBeVisible();
   await expect(page.locator(valveSelector)).toContainText(
-    /OPEN|CLOSED/
+    /OPEN|CLOSED/i
   );
   await expect(page.locator(pressureSelector)).toContainText(
     /\d+\.\d kPa/
@@ -66,7 +66,7 @@ test("pausing telemetry shows stale text while keeping the diagram fixed", async
     "Stale"
   );
   await expect(page.locator(valveSelector)).not.toContainText(
-    /OPEN|CLOSED/
+    /OPEN|CLOSED/i
   );
   await expect(page.locator(pressureSelector)).toContainText(
     "Stale"
@@ -89,7 +89,7 @@ test("resuming telemetry restores current readings without moving equipment", as
   await pause.uncheck();
   await page.clock.runFor(1_600);
   await expect(page.locator(valveSelector)).toContainText(
-    /OPEN|CLOSED/
+    /OPEN|CLOSED/i
   );
   await expect(page.locator(valveSelector)).not.toContainText(
     "Stale"

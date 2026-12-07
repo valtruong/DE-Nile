@@ -1,6 +1,7 @@
 import {
   Handle,
   Position,
+  useUpdateNodeInternals,
   type Node,
   type NodeProps
 } from "@xyflow/react";
@@ -8,13 +9,26 @@ import {
 import type { Binding, Equipment } from "./diagram";
 import type { Reading } from "./telemetry";
 import type { EquipmentVisualState } from "./symbols";
-import type { CSSProperties, ReactNode } from "react";
+import {
+  useEffect,
+  type CSSProperties,
+  type ReactNode
+} from "react";
+import {
+  isDefaultOrientation,
+  normalizeOrientation,
+  orientationTransform,
+  orientPoint,
+  orientPosition,
+  type Orientation
+} from "./orientation";
 type SymbolKind = Equipment["kind"];
 export type DiagramSymbolNode = Node<{
   kind: SymbolKind;
   label: string;
   visualState?: EquipmentVisualState;
   binding?: Binding;
+  orientation?: Equipment["orientation"];
   reading?: Reading;
   symbol?: ReactNode;
 }>;
@@ -45,10 +59,12 @@ const symbolSizes = {
 
 function ValveStateLabel({
   state,
-  color
+  color,
+  label
 }: {
   state: "open" | "closedPV1" | "closedPV2" | undefined;
   color?: string;
+  label?: string;
 }) {
   if (!state) return null;
 
@@ -85,166 +101,91 @@ function ValveStateLabel({
           backgroundColor: color ?? details.color
         }}
       />
-      {details.label}
+      {label ?? details.label}
     </div>
   );
 }
 
-function Port({
-  id,
-  position,
-  top,
-  left,
-  connectable
-}: {
-  id: string;
-  position: Position;
-  top: string;
-  left: string;
-  connectable: boolean;
-}) {
-  const style = {
-    width: "10px",
-    height: "10px",
-    top,
-    left,
-    background: "transparent",
-    border: "none"
-  };
-
-  return (
-    <>
-      <Handle
-        isConnectable={connectable}
-        type="source"
-        id={`${id}-source`}
-        position={position}
-        style={style}
-      />
-
-      <Handle
-        isConnectable={connectable}
-        type="target"
-        id={`${id}-target`}
-        position={position}
-        style={style}
-      />
-    </>
-  );
-}
+const ports = {
+  tank: [
+    { id: "top", position: Position.Top, x: 50, y: 4.5 },
+    { id: "bottom", position: Position.Bottom, x: 50, y: 88.5 }
+  ],
+  "pressure-transducer": [
+    { id: "bottom", position: Position.Bottom, x: 50, y: 71 }
+  ],
+  engine: [
+    { id: "fuel-top", position: Position.Top, x: 42, y: 3.5 },
+    {
+      id: "oxidizer-top",
+      position: Position.Top,
+      x: 58,
+      y: 3.5
+    }
+  ],
+  "pneumatic-valve": [
+    { id: "left", position: Position.Left, x: 12, y: 57 },
+    { id: "right", position: Position.Right, x: 60, y: 55.5 }
+  ],
+  "check-valve": [
+    { id: "left", position: Position.Left, x: 25, y: 51.5 },
+    { id: "right", position: Position.Right, x: 69, y: 51.5 }
+  ]
+};
 
 function SymbolPorts({
   kind,
-  connectable
+  connectable,
+  orientation
 }: {
   kind: SymbolKind;
   connectable: boolean;
+  orientation: Orientation;
 }) {
-  if (kind === "tank") {
-    return (
-      <>
-        <Port
-          connectable={connectable}
-          id="top"
-          position={Position.Top}
-          top="4.5%"
-          left="50%"
+  const unchanged = isDefaultOrientation(orientation);
+  return ports[kind].flatMap((port) => {
+    const point = unchanged
+      ? port
+      : orientPoint(port, orientation);
+    const position = orientPosition(port.position, orientation);
+    return (["source", "target"] as const).map((type) => {
+      const id = `${port.id}-${type}`;
+      return (
+        <Handle
+          key={id}
+          id={id}
+          type={type}
+          position={position}
+          isConnectable={connectable}
+          style={{
+            width: 10,
+            height: 10,
+            top: `${point.y}%`,
+            left: `${point.x}%`,
+            transform: unchanged
+              ? undefined
+              : "translate(-50%, -50%)",
+            background: "transparent",
+            border: "none"
+          }}
         />
-
-        <Port
-          connectable={connectable}
-          id="bottom"
-          position={Position.Bottom}
-          top="88.5%"
-          left="50%"
-        />
-      </>
-    );
-  }
-
-  if (kind === "pressure-transducer") {
-    return (
-      <Port
-        connectable={connectable}
-        id="bottom"
-        position={Position.Bottom}
-        top="71%"
-        left="50%"
-      />
-    );
-  }
-
-  if (kind === "engine") {
-    return (
-      <>
-        <Port
-          connectable={connectable}
-          id="fuel-top"
-          position={Position.Top}
-          top="3.5%"
-          left="42%"
-        />
-
-        <Port
-          connectable={connectable}
-          id="oxidizer-top"
-          position={Position.Top}
-          top="3.5%"
-          left="58%"
-        />
-      </>
-    );
-  }
-
-  if (kind === "pneumatic-valve") {
-    return (
-      <>
-        <Port
-          connectable={connectable}
-          id="left"
-          position={Position.Left}
-          top="57%"
-          left="8%"
-        />
-
-        <Port
-          connectable={connectable}
-          id="right"
-          position={Position.Right}
-          top="55.5%"
-          left="58%"
-        />
-      </>
-    );
-  }
-
-  // Check valve pipe entry and exit positions
-  return (
-    <>
-      <Port
-        connectable={connectable}
-        id="left"
-        position={Position.Left}
-        top="51.5%"
-        left="30%"
-      />
-
-      <Port
-        connectable={connectable}
-        id="right"
-        position={Position.Right}
-        top="51.5%"
-        left="55%"
-      />
-    </>
-  );
+      );
+    });
+  });
 }
 
 export function DiagramSymbolNodeView({
+  id,
   data,
   isConnectable
 }: NodeProps<DiagramSymbolNode>) {
   const symbolSize = symbolSizes[data.kind];
+  const orientation = normalizeOrientation(data.orientation);
+  const { rotation, flipX } = orientation;
+  const updateNodeInternals = useUpdateNodeInternals();
+  useEffect(() => {
+    updateNodeInternals(id);
+  }, [id, rotation, flipX, updateNodeInternals]);
   const display = data.binding
     ? formatReading(data.binding, data.reading)
     : undefined;
@@ -299,16 +240,26 @@ export function DiagramSymbolNodeView({
             width: `${symbolSize}px`,
             height: `${symbolSize}px`
           }}>
-          {data.symbol ?? (
-            <EquipmentSymbol
-              kind={data.kind}
-              visualState={data.visualState}
-              size={symbolSize}
-            />
-          )}
+          <div
+            style={{
+              width: symbolSize,
+              height: symbolSize,
+              transform: isDefaultOrientation(orientation)
+                ? undefined
+                : orientationTransform(orientation)
+            }}>
+            {data.symbol ?? (
+              <EquipmentSymbol
+                kind={data.kind}
+                visualState={data.visualState}
+                size={symbolSize}
+              />
+            )}
+          </div>
           <SymbolPorts
             kind={data.kind}
             connectable={isConnectable}
+            orientation={orientation}
           />
         </div>
       </div>
@@ -335,6 +286,7 @@ export function DiagramSymbolNodeView({
           <ValveStateLabel
             state={valveState}
             color={artworkColor}
+            label={confirmedState?.label}
           />
         </div>
       )}

@@ -1,5 +1,6 @@
 import {
   bindingSchema,
+  orientationSchema,
   parseDiagram,
   type Binding,
   type Diagram,
@@ -39,6 +40,7 @@ export type ImportRow = {
   label: string;
   position: { x: number; y: number };
   binding?: Binding;
+  orientation?: Equipment["orientation"];
   duplicateTag: boolean; // its ID was already used above
 };
 
@@ -49,6 +51,8 @@ type RawPipe = {
   sourceHandle?: string;
   targetHandle?: string;
   label?: string;
+  legendLabel?: string;
+  strokeWidth?: number;
   color: string;
 };
 
@@ -171,6 +175,14 @@ export function readImportFile(
       else droppedBindings.push(tag ?? `component ${key + 1}`);
     }
 
+    const orientation = orientationSchema
+      .optional()
+      .safeParse(item.orientation);
+    if (!orientation.success) {
+      notes.push(
+        `Invalid orientation on ${tag ?? `component ${key + 1}`} was reset.`
+      );
+    }
     return {
       key,
       originalTag: duplicateTag ? null : tag,
@@ -180,6 +192,7 @@ export function readImportFile(
       label: text(item.label) ?? "",
       position,
       binding,
+      orientation: orientation.data,
       duplicateTag
     };
   });
@@ -243,6 +256,7 @@ export function readImportFile(
       /^#[0-9a-fA-F]{6}$/.test(pipe.color)
         ? pipe.color
         : DEFAULT_PIPE;
+    const legendLabel = text(pipe.legendLabel);
     pipes.push({
       id,
       source,
@@ -255,6 +269,12 @@ export function readImportFile(
         : {}),
       ...(typeof pipe.label === "string" && pipe.label
         ? { label: pipe.label }
+        : {}),
+      ...(legendLabel ? { legendLabel } : {}),
+      ...(typeof pipe.strokeWidth === "number" &&
+      pipe.strokeWidth > 0 &&
+      pipe.strokeWidth <= 12
+        ? { strokeWidth: pipe.strokeWidth }
         : {}),
       color
     });
@@ -346,6 +366,9 @@ export function buildImportedDiagram(
       kind: row.finalKind!,
       label: row.label || row.tag,
       position: row.position,
+      ...(row.orientation
+        ? { orientation: row.orientation }
+        : {}),
       ...(row.binding ? { binding: row.binding } : {})
     })),
     connections: draft.pipes.map((pipe) => ({
@@ -377,6 +400,9 @@ export function previewDiagram(
       kind: row.finalKind!,
       label: row.label || row.tag,
       position: row.position,
+      ...(row.orientation
+        ? { orientation: row.orientation }
+        : {}),
       ...(row.binding ? { binding: row.binding } : {})
     })),
     connections: draft.pipes

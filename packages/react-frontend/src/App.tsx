@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./auth/AuthContext";
 import { isAdmin } from "./auth/roles";
 import { AppHeader, type Page } from "./components/AppHeader";
+import { Modal } from "./components/Modal";
+import { DiagramPreview } from "./demo/DiagramPreview";
 import ViewerDemo from "./ViewerDemo";
 import { AuthScreens } from "./pages/AuthScreens";
 import { DiagramPage } from "./pages/DiagramPage";
@@ -14,21 +16,25 @@ import { UsersPage } from "./pages/UsersPage";
 //   #diagram/<id>           one saved diagram ("new" = starter)
 //   #import                 import a P&ID file (editors)
 //   #users                  Users & Roles (admins)
+//   #profile                Demo profile and teams
 type Route =
   | { page: "diagrams" }
   | { page: "import" }
-  | { page: "diagram"; id: string }
-  | { page: "users" };
+  | { page: "diagram" | "preview"; id: string }
+  | { page: "users" | "profile" };
 
 function routeFromHash(): Route {
   const hash = (window.location.hash ?? "").slice(1);
-  if (hash === "users") return { page: "users" };
+  if (hash === "users" || hash === "profile")
+    return { page: hash };
   if (hash === "import") return { page: "import" };
-  if (hash.startsWith("diagram/")) {
-    const id = decodeURIComponent(
-      hash.slice("diagram/".length)
-    );
-    if (id) return { page: "diagram", id };
+  const [page, encodedId] = hash.split("/", 2);
+  if ((page === "diagram" || page === "preview") && encodedId) {
+    try {
+      return { page, id: decodeURIComponent(encodedId) };
+    } catch {
+      return { page: "diagrams" };
+    }
   }
   return { page: "diagrams" };
 }
@@ -37,9 +43,12 @@ function go(hash: string) {
   window.location.hash = hash;
 }
 
-function App() {
+function App({ demoProfile }: { demoProfile?: ReactNode }) {
+  const pipelineDemo = demoProfile !== undefined;
   const { session, role } = useAuth();
   const [route, setRoute] = useState<Route>(routeFromHash);
+  const [diagramDirty, setDiagramDirty] = useState(false);
+  const [destination, setDestination] = useState<Page>();
 
   useEffect(() => {
     const onHash = () => setRoute(routeFromHash());
@@ -56,6 +65,7 @@ function App() {
 
   // Keep the demo behind the same sign-in gate as the editor.
   if (
+    !pipelineDemo &&
     new URLSearchParams(window.location.search).has(
       "viewerDemo"
     )
@@ -68,21 +78,44 @@ function App() {
     );
   }
 
+  if (route.page === "preview" && pipelineDemo) {
+    return (
+      <DiagramPreview
+        key={route.id}
+        id={route.id}
+        onBack={() =>
+          go(`diagram/${encodeURIComponent(route.id)}`)
+        }
+      />
+    );
+  }
+
   const headerPage: Page =
-    route.page === "users" ? "users" : "diagrams";
+    route.page === "users" || route.page === "profile"
+      ? route.page
+      : "diagrams";
 
   return (
     <>
       <AppHeader
         page={headerPage}
-        onNavigate={(next) =>
-          go(next === "users" ? "users" : "diagrams")
-        }
+        demo={pipelineDemo}
+        onNavigate={(next) => {
+          if (
+            pipelineDemo &&
+            route.page === "diagram" &&
+            diagramDirty
+          )
+            setDestination(next);
+          else go(next);
+        }}
       />
       {/* The server refuses admin calls from anyone else; this
           just keeps non-admins from seeing an empty page. */}
       {route.page === "users" && isAdmin(role) ? (
         <UsersPage />
+      ) : route.page === "profile" && pipelineDemo ? (
+        demoProfile
       ) : route.page === "import" ? (
         <ImportPage
           onCancel={() => go("diagrams")}
@@ -94,6 +127,14 @@ function App() {
         <DiagramPage
           key={route.id}
           diagramId={route.id}
+          onDirtyChange={
+            pipelineDemo ? setDiagramDirty : undefined
+          }
+          onPreview={
+            pipelineDemo
+              ? (id) => go(`preview/${encodeURIComponent(id)}`)
+              : undefined
+          }
           onBack={() => go("diagrams")}
         />
       ) : (
@@ -104,6 +145,33 @@ function App() {
           onNew={() => go("diagram/new")}
           onImport={() => go("import")}
         />
+      )}
+      {destination && (
+        <Modal
+          title="Leave without saving?"
+          onClose={() => setDestination(undefined)}>
+          <p className="modal-text">
+            Save your diagram edits before leaving if you want
+            to keep them.
+          </p>
+          <div className="modal-buttons">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setDestination(undefined)}>
+              Keep editing
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={() => {
+                go(destination);
+                setDestination(undefined);
+              }}>
+              Leave without saving
+            </button>
+          </div>
+        </Modal>
       )}
     </>
   );

@@ -12,7 +12,12 @@ import {
 } from "../src/diagram/importDiagram";
 import { createStarterCanvas } from "../src/diagram/starterDiagram";
 
-const diagram = canvasToDiagram(createStarterCanvas(), {
+const canvas = createStarterCanvas();
+canvas.nodes[0].data.orientation = {
+  rotation: 270,
+  flipX: true
+};
+const diagram = canvasToDiagram(canvas, {
   id: "abc",
   name: "Fall 2026 Bipropellant Stand — Config B"
 });
@@ -29,9 +34,9 @@ describe("export", () => {
 
   it("lists each line type once for the legend", () => {
     expect(legendEntries(diagram)).toEqual([
-      { color: "#667085", name: "GN2 / pressurant" },
-      { color: "#c44900", name: "Fuel" },
-      { color: "#00a9d6", name: "Oxidizer" }
+      { color: "#667085", name: "Other piping (demo)" },
+      { color: "#c44900", name: "Fuel line (demo)" },
+      { color: "#00a9d6", name: "Oxidizer line (demo)" }
     ]);
   });
 

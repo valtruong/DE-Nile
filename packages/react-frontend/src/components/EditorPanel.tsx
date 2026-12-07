@@ -3,8 +3,8 @@ import {
   type Dispatch,
   type SetStateAction
 } from "react";
-import type { Edge } from "@xyflow/react";
-import type { SymbolNode } from "../diagram/types";
+import { TelemetryBindingEditor } from "./TelemetryBindingEditor";
+import type { DiagramEdge, SymbolNode } from "../diagram/types";
 import {
   composeLabel,
   nameOf,
@@ -25,15 +25,13 @@ import {
 /** One step of the "Build a diagram" list. */
 function Step({
   done,
-  later,
   children
 }: {
   done?: boolean;
-  later?: boolean;
   children: string;
 }) {
   return (
-    <li className={later ? "denile-steps__later" : undefined}>
+    <li>
       <span
         className={`denile-steps__mark${
           done ? " denile-steps__done" : ""
@@ -62,14 +60,12 @@ function BuildSteps({
       <ol className="denile-steps">
         <Step done={placed}>Drag symbols from the palette</Step>
         <Step done={tagged}>
-          Give each one a tag ID that matches the feed
+          Give each symbol an equipment tag
         </Step>
         <Step done={piped}>
           Connect them with fuel, oxidizer or GN2 pipes
         </Step>
-        <Step later>
-          Save as a named version (not available yet)
-        </Step>
+        <Step>Save the diagram as a named version</Step>
       </ol>
     </>
   );
@@ -136,9 +132,7 @@ function Properties({
       </div>
 
       <div className="denile-field">
-        <label htmlFor="denile-tag">
-          Tag ID (must match feed)
-        </label>
+        <label htmlFor="denile-tag">Equipment tag ID</label>
         <input
           id="denile-tag"
           value={tag}
@@ -210,6 +204,28 @@ function Properties({
           ))}
         </select>
       </div>
+      <details className="denile-binding-section">
+        <summary>Telemetry binding</summary>
+        {node.data.binding && (
+          <p className="denile-field__hint">
+            Bound to <strong>{node.data.binding.topic}</strong>
+          </p>
+        )}
+        <TelemetryBindingEditor
+          key={JSON.stringify(node.data.binding)}
+          binding={node.data.binding}
+          kind={node.data.kind}
+          onChange={(binding) =>
+            setNodes((current) =>
+              current.map((item) =>
+                item.id === node.id
+                  ? { ...item, data: { ...item.data, binding } }
+                  : item
+              )
+            )
+          }
+        />
+      </details>
     </>
   );
 }
@@ -227,6 +243,7 @@ export function EditorPanel({
   lineType,
   palette,
   selectedPipes,
+  setEdges,
   onLineType
 }: {
   nodes: SymbolNode[];
@@ -238,11 +255,21 @@ export function EditorPanel({
   lineType: LineTypeId;
   palette: LinePalette;
   /** Pipes currently selected; choosing a line type recolors them. */
-  selectedPipes: Edge[];
+  selectedPipes: DiagramEdge[];
+  setEdges: Dispatch<SetStateAction<DiagramEdge[]>>;
   onLineType: (id: LineTypeId) => void;
 }) {
   const single =
     selected.length === 1 ? selected[0] : undefined;
+  const pipe =
+    selectedPipes.length === 1 ? selectedPipes[0] : undefined;
+  const updatePipe = (changes: Partial<DiagramEdge>) => {
+    setEdges((current) =>
+      current.map((edge) =>
+        edge.id === pipe?.id ? { ...edge, ...changes } : edge
+      )
+    );
+  };
   // With pipes selected the radios show (and change) those pipes.
   const pipeTypes = new Set(
     selectedPipes.map(
@@ -278,6 +305,45 @@ export function EditorPanel({
           }
           piped={addedPipes > 0}
         />
+      )}
+
+      {pipe && (
+        <>
+          <label className="denile-field">
+            <span>Pipe legend label</span>
+            <input
+              value={pipe.legendLabel ?? ""}
+              maxLength={200}
+              onChange={(event) =>
+                updatePipe({ legendLabel: event.target.value })
+              }
+            />
+          </label>
+          <label className="denile-field">
+            <span>Pipe width (px)</span>
+            <input
+              key={pipe.id}
+              type="number"
+              step="any"
+              min={0.1}
+              max={12}
+              defaultValue={pipe.style?.strokeWidth ?? 2}
+              onChange={(event) => {
+                const strokeWidth = event.target.valueAsNumber;
+                if (strokeWidth > 0 && strokeWidth <= 12) {
+                  updatePipe({
+                    style: { ...pipe.style, strokeWidth }
+                  });
+                }
+              }}
+              onBlur={(event) => {
+                event.currentTarget.value = String(
+                  pipe.style?.strokeWidth ?? 2
+                );
+              }}
+            />
+          </label>
+        </>
       )}
 
       {/* Only needed once something is selected. */}

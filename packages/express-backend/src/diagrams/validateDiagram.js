@@ -70,6 +70,17 @@ export function diagramProblem(diagram) {
       return `${item.id} has an invalid position.`;
     }
     if (
+      item.orientation !== undefined &&
+      (!isPlainObject(item.orientation) ||
+        ![0, 90, 180, 270].includes(
+          item.orientation.rotation
+        ) ||
+        typeof item.orientation.flipX !== "boolean" ||
+        Object.keys(item.orientation).length !== 2)
+    ) {
+      return `${item.id} has an invalid orientation.`;
+    }
+    if (
       item.binding !== undefined &&
       (!isPlainObject(item.binding) ||
         !isText(item.binding.topic))
@@ -95,6 +106,20 @@ export function diagramProblem(diagram) {
     edgeIds.add(edge.id);
     const problem = pipeEndsProblem(edge, ids);
     if (problem) return problem;
+    if (
+      edge.legendLabel !== undefined &&
+      !isText(edge.legendLabel)
+    ) {
+      return `Pipe ${edge.id} has an invalid legend label.`;
+    }
+    if (
+      edge.strokeWidth !== undefined &&
+      (!isNumber(edge.strokeWidth) ||
+        edge.strokeWidth <= 0 ||
+        edge.strokeWidth > 12)
+    ) {
+      return `Pipe ${edge.id} has an invalid line width.`;
+    }
   }
   return null;
 }

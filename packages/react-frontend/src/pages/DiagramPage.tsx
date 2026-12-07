@@ -11,11 +11,7 @@ import { canEdit } from "../auth/roles";
 import { DiagramView } from "../components/DiagramView";
 import { ExportDialog } from "../components/ExportDialog";
 import { Modal } from "../components/Modal";
-import {
-  createDiagram,
-  getDiagram,
-  updateDiagram
-} from "../diagram/diagramApi";
+import { useDiagramApi } from "../diagram/DiagramApiContext";
 import {
   canvasFingerprint,
   canvasToDiagram,
@@ -47,13 +43,18 @@ function errorText(err: unknown): string {
 
 export function DiagramPage({
   diagramId,
-  onBack
+  onBack,
+  onPreview,
+  onDirtyChange
 }: {
   /** A saved diagram's ID, or "new" for the starter layout. */
   diagramId: string;
   onBack: () => void;
+  onPreview?: (id: string) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const { role } = useAuth();
+  const { getDiagram } = useDiagramApi();
   const editor = role !== null && canEdit(role);
 
   const [loaded, setLoaded] = useState<{
@@ -117,7 +118,7 @@ export function DiagramPage({
             : "This diagram couldn't be read. It may have been saved in an older or broken format."
       };
     }
-  }, [diagramId]);
+  }, [diagramId, getDiagram]);
 
   const show = useCallback(
     (
@@ -158,6 +159,11 @@ export function DiagramPage({
     editor &&
     meta !== null &&
     (meta.id === null || currentPrint !== savedPrint);
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
 
   // Warn before closing the tab with unsaved edits.
   useEffect(() => {
@@ -245,6 +251,20 @@ export function DiagramPage({
           </span>
         )}
         <div className="diagram-actions">
+          {onPreview && meta.id && (
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={dirty}
+              title={
+                dirty
+                  ? "Save your edits before previewing"
+                  : undefined
+              }
+              onClick={() => onPreview(meta.id!)}>
+              Preview saved diagram
+            </button>
+          )}
           {editor ? (
             <>
               {meta.id && (
@@ -356,6 +376,7 @@ function SaveDialog({
   onSwitchToCopy: () => void;
   onSaved: (meta: Meta, mode: SaveMode) => void;
 }) {
+  const { createDiagram, updateDiagram } = useDiagramApi();
   const isNew = mode === "copy" || meta.id === null;
   const [name, setName] = useState(
     mode === "copy" ? `${meta.name} (copy)` : meta.name

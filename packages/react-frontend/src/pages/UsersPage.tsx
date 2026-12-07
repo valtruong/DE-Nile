@@ -5,7 +5,7 @@ import {
   type FormEvent
 } from "react";
 import { useAuth } from "../auth/AuthContext";
-import * as admin from "../auth/adminApi";
+import { useAdminApi } from "../auth/AdminApiContext";
 import type { AdminUser, Invite } from "../auth/adminApi";
 import { AuthError } from "../auth/authApi";
 import {
@@ -42,6 +42,7 @@ function errorText(err: unknown): string {
 
 export function UsersPage() {
   const { session, refreshUser } = useAuth();
+  const { api: admin, demo } = useAdminApi();
   const me =
     session.status === "signedIn" ? session.user : null;
 
@@ -69,7 +70,7 @@ export function UsersPage() {
         },
         (err) => setLoadError(errorText(err))
       ),
-    []
+    [admin]
   );
 
   useEffect(() => {
@@ -346,7 +347,9 @@ export function UsersPage() {
             ]);
             setNotice(
               warning ??
-                `Invite sent to ${inv.email}. They'll be ${aRole(inv.role)} once they verify their email.`
+                (demo
+                  ? `Demo invite saved for ${inv.email} as ${aRole(inv.role)}.`
+                  : `Invite sent to ${inv.email}. They'll be ${aRole(inv.role)} once they verify their email.`)
             );
           }}
         />
@@ -370,6 +373,7 @@ function ChangeRoleDialog({
   onChanged: (user: AdminUser) => void;
   onOnlyAdmin: () => void;
 }) {
+  const { api: admin } = useAdminApi();
   const [role, setRole] = useState<Role>(user.role);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -474,6 +478,7 @@ function RemoveDialog({
   onClose: () => void;
   onRemoved: (user: AdminUser) => void;
 }) {
+  const { api: admin } = useAdminApi();
   const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
 
@@ -560,6 +565,7 @@ function InviteDialog({
   onClose: () => void;
   onInvited: (invite: Invite, warning?: string) => void;
 }) {
+  const { api: admin, demo } = useAdminApi();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("editor");
   const [error, setError] = useState<string | null>(null);
@@ -597,14 +603,16 @@ function InviteDialog({
     <Modal title="Invite a member" onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <label className="modal-label" htmlFor="invite-email">
-          Cal Poly email
+          {demo ? "Demo email" : "Cal Poly email"}
         </label>
         <input
           id="invite-email"
           className="modal-input"
           type="email"
           autoComplete="off"
-          placeholder="name@calpoly.edu"
+          placeholder={
+            demo ? "name@example.test" : "name@calpoly.edu"
+          }
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -624,8 +632,9 @@ function InviteDialog({
           ))}
         </select>
         <p className="modal-note">
-          We'll email them a link. When they create an account
-          with this address and verify it, they get this role.
+          {demo
+            ? "The invite appears in this demo’s pending list."
+            : "We'll email them a link. When they create an account with this address and verify it, they get this role."}
         </p>
         {error && (
           <p className="modal-error" role="alert">
@@ -643,7 +652,11 @@ function InviteDialog({
             type="submit"
             className="btn-primary"
             disabled={sending}>
-            {sending ? "Sending…" : "Send invite"}
+            {demo
+              ? "Save demo invite"
+              : sending
+                ? "Sending…"
+                : "Send invite"}
           </button>
         </div>
       </form>

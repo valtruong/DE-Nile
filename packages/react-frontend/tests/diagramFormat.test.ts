@@ -11,6 +11,10 @@ const meta = { id: "config-b", name: "Config B" };
 describe("canvas ↔ saved diagram", () => {
   it("round trips layout, pipes, colors, sides and bindings", () => {
     const canvas = createStarterCanvas();
+    canvas.nodes[0].data.orientation = {
+      rotation: 90,
+      flipX: true
+    };
     const saved = canvasToDiagram(canvas, meta);
     const reloaded = diagramToCanvas(
       JSON.parse(JSON.stringify(saved))
@@ -29,7 +33,11 @@ describe("canvas ↔ saved diagram", () => {
         target: edge.target,
         sourceHandle: edge.sourceHandle,
         targetHandle: edge.targetHandle,
-        style: { stroke: edge.style?.stroke }
+        legendLabel: edge.legendLabel,
+        style: {
+          stroke: edge.style?.stroke,
+          strokeWidth: edge.style?.strokeWidth
+        }
       });
     }
     // Saving again gives exactly the same file.
@@ -109,6 +117,21 @@ describe("canvas ↔ saved diagram", () => {
     expect(canvasFingerprint(canvas)).toBe(before);
     canvas.nodes[0].position.x += 10;
     expect(canvasFingerprint(canvas)).not.toBe(before);
+  });
+
+  it("marks an orientation-only edit as unsaved", () => {
+    const canvas = createStarterCanvas();
+    const before = canvasFingerprint(canvas);
+    canvas.nodes[0].data.orientation = {
+      rotation: 90,
+      flipX: false
+    };
+    expect(canvasFingerprint(canvas)).not.toBe(before);
+    canvas.nodes[0].data.orientation = {
+      rotation: 0,
+      flipX: false
+    };
+    expect(canvasFingerprint(canvas)).toBe(before);
   });
 
   it("keeps two diagrams independent", () => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ROTATIONS } from "./orientation";
 
 const name = z.string().trim().min(1);
 const color = z
@@ -62,6 +63,13 @@ export const bindingSchema = z
     });
   });
 
+export const orientationSchema = z
+  .object({
+    rotation: z.literal(ROTATIONS),
+    flipX: z.boolean()
+  })
+  .strict();
+
 export const equipmentSchema = z
   .object({
     id: name,
@@ -79,6 +87,7 @@ export const equipmentSchema = z
         y: z.number().finite()
       })
       .strict(),
+    orientation: orientationSchema.optional(),
     binding: bindingSchema.optional()
   })
   .strict();

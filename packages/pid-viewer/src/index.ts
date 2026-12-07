@@ -6,6 +6,7 @@ export {
   connectsToItself,
   diagramSchema,
   bindingSchema,
+  orientationSchema,
   type Diagram,
   type Equipment,
   type Binding,
@@ -41,3 +42,17 @@ export {
   DiagramSymbolNodeView,
   resolveEquipmentVisualState
 } from "./DiagramSymbolNode";
+
+export {
+  DEFAULT_ORIENTATION,
+  flipHorizontal,
+  flipVertical,
+  isDefaultOrientation,
+  normalizeOrientation,
+  orientationTransform,
+  orientPoint,
+  orientPosition,
+  rotate,
+  type Orientation,
+  type Rotation
+} from "./orientation";

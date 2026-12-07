@@ -1,14 +1,21 @@
 import { useAuth } from "../auth/AuthContext";
-import { ROLE_BADGE, initials, isAdmin } from "../auth/roles";
+import {
+  ROLE_BADGE,
+  ROLE_INFO,
+  initials,
+  isAdmin
+} from "../auth/roles";
 import "./AppHeader.css";
 
-export type Page = "diagrams" | "users";
+export type Page = "diagrams" | "users" | "profile";
 
 export function AppHeader({
   page,
+  demo = false,
   onNavigate
 }: {
   page: Page;
+  demo?: boolean;
   onNavigate: (page: Page) => void;
 }) {
   const { session, role, signOut } = useAuth();
@@ -27,7 +34,7 @@ export function AppHeader({
         <span className="app-header-window">
           P&amp;ID window · DE-Nile
         </span>
-        {isAdmin(role) && (
+        {(isAdmin(role) || demo) && (
           <nav className="app-header-nav" aria-label="Pages">
             <button
               type="button"
@@ -37,14 +44,16 @@ export function AppHeader({
               onClick={() => onNavigate("diagrams")}>
               Diagrams
             </button>
-            <button
-              type="button"
-              aria-current={
-                page === "users" ? "page" : undefined
-              }
-              onClick={() => onNavigate("users")}>
-              Users &amp; Roles
-            </button>
+            {isAdmin(role) && (
+              <button
+                type="button"
+                aria-current={
+                  page === "users" ? "page" : undefined
+                }
+                onClick={() => onNavigate("users")}>
+                Users &amp; Roles
+              </button>
+            )}
           </nav>
         )}
       </div>
@@ -52,13 +61,29 @@ export function AppHeader({
         <span
           className={`role-badge role-badge-${role}`}
           data-testid="role-badge">
-          {ROLE_BADGE[role]}
+          {demo
+            ? `Demo ${ROLE_INFO[role].label.toLowerCase()}`
+            : ROLE_BADGE[role]}
         </span>
-        <span className="avatar" title={name}>
-          {session.status === "signedIn"
-            ? initials(name)
-            : "OP"}
-        </span>
+        {demo ? (
+          <button
+            type="button"
+            className="avatar app-header-profile"
+            aria-label="Profile & teams"
+            aria-current={
+              page === "profile" ? "page" : undefined
+            }
+            title={`${name} · Profile & teams`}
+            onClick={() => onNavigate("profile")}>
+            {initials(name)}
+          </button>
+        ) : (
+          <span className="avatar" title={name}>
+            {session.status === "signedIn"
+              ? initials(name)
+              : "OP"}
+          </span>
+        )}
         <button
           type="button"
           className="app-header-signout"

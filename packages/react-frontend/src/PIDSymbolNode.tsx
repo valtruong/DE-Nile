@@ -13,7 +13,7 @@ import {
 } from "@de-nile/pid-viewer";
 
 import { equipmentKinds } from "./diagram/equipmentKinds";
-import { portDefs, symbolSizes } from "./diagram/ports";
+import { portsFor, symbolSizeFor } from "./diagram/ports";
 import {
   chooseLabelSide,
   labelInset,
@@ -129,14 +129,14 @@ function SymbolPorts({
 }) {
   return (
     <>
-      {portDefs[kind].map((port) => (
+      {portsFor(kind).map((port) => (
         <Port
           key={port.id}
           orientation={orientation}
           id={port.id}
           position={port.position}
-          top={`${port.top}%`}
-          left={`${port.left}%`}
+          top={`${port.y}%`}
+          left={`${port.x}%`}
         />
       ))}
     </>
@@ -230,7 +230,7 @@ function SideLabel({
 }
 
 function PIDSymbolNode({ data }: NodeProps<SymbolNode>) {
-  const symbolSize = symbolSizes[data.kind];
+  const symbolSize = symbolSizeFor(data.kind);
   const display = data.binding
     ? formatReading(data.binding, data.reading)
     : undefined;

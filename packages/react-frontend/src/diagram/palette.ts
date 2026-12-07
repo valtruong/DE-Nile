@@ -4,7 +4,7 @@ import { isDefaultOrientation } from "./orientation";
 import type { DropPlan } from "./dropPlan";
 import type { SymbolKind, SymbolNode } from "./types";
 
-export type PaletteItem = {
+type PaletteItem = {
   kind: SymbolKind;
   title: string;
   /** Letters that start a tag of this kind, e.g. PV for PV101. */

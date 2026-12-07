@@ -9,15 +9,15 @@ import {
   type EdgeChange
 } from "@xyflow/react";
 import { createInitialDiagram } from "./defaultDiagram";
-import { equipmentKinds } from "./equipmentKinds";
-import type { SymbolKind, SymbolNode } from "./types";
+import { editorKinds, equipmentKinds } from "./equipmentKinds";
+import type { SymbolNode } from "./types";
 
 export type DiagramMode = "edit" | "monitor";
 export interface DiagramState {
   diagram: Diagram;
   mode: DiagramMode;
 }
-export type DiagramAction =
+type DiagramAction =
   | { type: "mode"; mode: DiagramMode }
   | { type: "replace"; diagram: Diagram }
   | { type: "nodes"; changes: NodeChange<SymbolNode>[] }
@@ -50,13 +50,6 @@ export function createDefaultDocument(): Diagram {
     }))
   });
 }
-
-const editorKinds = Object.fromEntries(
-  Object.entries(equipmentKinds).map(([editor, saved]) => [
-    saved,
-    editor
-  ])
-) as Record<Diagram["equipment"][number]["kind"], SymbolKind>;
 
 export function diagramNodes(diagram: Diagram): SymbolNode[] {
   return diagram.equipment.map((item) => ({

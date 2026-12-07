@@ -1,15 +1,10 @@
 import {
   parseDiagram,
-  type Diagram,
-  type Equipment
+  type Diagram
 } from "@de-nile/pid-viewer";
-import { equipmentKinds } from "./equipmentKinds";
+import { editorKinds, equipmentKinds } from "./equipmentKinds";
 import { isDefaultOrientation } from "./orientation";
-import type {
-  DiagramEdge,
-  SymbolKind,
-  SymbolNode
-} from "./types";
+import type { DiagramEdge, SymbolNode } from "./types";
 
 // The editor works with React Flow nodes and edges; saved
 // diagrams use the team's shared P&ID configuration v1 (see
@@ -25,14 +20,8 @@ export type Canvas = {
 const DEFAULT_PIPE = "#667085";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
-const kindFromEquipment = Object.fromEntries(
-  Object.entries(equipmentKinds).map(
-    ([kind, equipmentKind]) => [equipmentKind, kind]
-  )
-) as Record<Equipment["kind"], SymbolKind>;
-
 /** How a pipe of a given color is drawn on the canvas. */
-export function pipeStyle(
+function pipeStyle(
   color: string = DEFAULT_PIPE,
   strokeWidth = 2
 ) {
@@ -115,7 +104,7 @@ export function diagramToCanvas(input: unknown): Canvas {
       type: "pidSymbol",
       position: { ...item.position },
       data: {
-        kind: kindFromEquipment[item.kind],
+        kind: editorKinds[item.kind],
         label: item.label,
         ...(item.orientation
           ? { orientation: item.orientation }

@@ -4,7 +4,7 @@ import { isAdmin } from "./auth/roles";
 import { AppHeader, type Page } from "./components/AppHeader";
 import { Modal } from "./components/Modal";
 import { DiagramPreview } from "./demo/DiagramPreview";
-import ViewerDemo from "./ViewerDemo";
+import ViewerDemo from "./demo/ViewerDemo";
 import { AuthScreens } from "./pages/AuthScreens";
 import { DiagramPage } from "./pages/DiagramPage";
 import { ImportPage } from "./pages/ImportPage";

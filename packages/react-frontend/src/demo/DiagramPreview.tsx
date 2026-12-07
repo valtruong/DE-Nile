@@ -8,7 +8,7 @@ import {
   parseDiagram,
   type Diagram
 } from "@de-nile/pid-viewer";
-import ViewerDemo from "../ViewerDemo";
+import ViewerDemo from "./ViewerDemo";
 import { useDiagramApi } from "../diagram/DiagramApiContext";
 import { diagramJson } from "../diagram/exportDiagram";
 import { MAX_IMPORT_BYTES } from "../diagram/importDiagram";

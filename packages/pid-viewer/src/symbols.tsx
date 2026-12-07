@@ -13,10 +13,9 @@ import openPV from "./assets/open-pv.svg?raw";
 import closedPV1 from "./assets/closed-pv-1.svg?raw";
 import closedPV2 from "./assets/closed-pv-2.svg?raw";
 
-export type TankState = "full" | "half" | "empty";
+type TankState = "full" | "half" | "empty";
 
-export type PneumaticValveState =
-  "open" | "closedPV1" | "closedPV2";
+type PneumaticValveState = "open" | "closedPV1" | "closedPV2";
 
 export type EquipmentVisualState =
   TankState | PneumaticValveState;

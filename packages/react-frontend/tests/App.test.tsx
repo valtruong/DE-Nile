@@ -33,7 +33,7 @@ vi.mock("../src/pages/DiagramPage", () => ({
 vi.mock("../src/pages/UsersPage", () => ({
   UsersPage: () => <div>Users page</div>
 }));
-vi.mock("../src/ViewerDemo", () => ({
+vi.mock("../src/demo/ViewerDemo", () => ({
   default: () => <div>Telemetry demo</div>
 }));
 

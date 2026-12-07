@@ -61,7 +61,7 @@ import {
   createNode,
   splitPipe
 } from "../diagram/palette";
-import { NODE_WIDTH, symbolSizes } from "../diagram/ports";
+import { NODE_WIDTH, symbolSizeFor } from "../diagram/ports";
 import type { SymbolKind } from "../diagram/types";
 import { createInitialDiagram } from "../diagram/defaultDiagram";
 import type { Canvas } from "../diagram/diagramFormat";
@@ -358,7 +358,7 @@ function DiagramCanvas({
     const plan = planDrop(draggingKind, cursor, nodes, edges);
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const size = symbolSizes[draggingKind];
+    const size = symbolSizeFor(draggingKind);
     const origin = flowToScreenPosition({
       x: plan.position.x + (NODE_WIDTH - size) / 2,
       y: plan.position.y

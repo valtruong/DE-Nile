@@ -7,14 +7,14 @@ import {
   type Orientation,
   type Rotation
 } from "./orientation";
-import { NODE_WIDTH, portDefs, symbolSizes } from "./ports";
+import { NODE_WIDTH, portsFor, symbolSizeFor } from "./ports";
 
 type Point = { x: number; y: number };
 
 /** Matches the canvas grid lines. */
 export const GRID = 16;
 /** How close (canvas px) a drop must be to a pipe to go onto it. */
-export const PIPE_SNAP_DISTANCE = 24;
+const PIPE_SNAP_DISTANCE = 24;
 /** Shorter runs than this (like the stubs at a port) can't hold a valve. */
 const MIN_RUN = 90;
 
@@ -103,7 +103,7 @@ export function planDrop(
   nodes: SymbolNode[],
   edges: Edge[]
 ): DropPlan {
-  const size = symbolSizes[kind];
+  const size = symbolSizeFor(kind);
   const free: DropPlan = {
     position: {
       x: snap(cursor.x - NODE_WIDTH / 2),
@@ -121,11 +121,11 @@ export function planDrop(
     flipX: false
   };
   // The middle between the in and out ports is what sits on the pipe.
-  const ports = portDefs[kind].filter(
+  const ports = portsFor(kind).filter(
     (port) => port.id === "left" || port.id === "right"
   );
   const oriented = ports.map((port) =>
-    orientPoint({ x: port.left, y: port.top }, orientation)
+    orientPoint(port, orientation)
   );
   const mid = {
     x: ((oriented[0].x + oriented[1].x) / 2 / 100) * size,

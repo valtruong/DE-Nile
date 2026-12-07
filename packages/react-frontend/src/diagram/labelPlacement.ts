@@ -4,7 +4,7 @@ import {
   orientPosition,
   type Orientation
 } from "./orientation";
-import { inkInset, portDefs } from "./ports";
+import { inkInset, portsFor } from "./ports";
 
 export type LabelSide = "top" | "right" | "bottom" | "left";
 
@@ -46,7 +46,7 @@ export function occupiedSides(
   orientation: Orientation
 ): Set<LabelSide> {
   return new Set(
-    portDefs[kind].map(
+    portsFor(kind).map(
       ({ position }) =>
         sideOf[orientPosition(position, orientation)]
     )

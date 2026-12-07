@@ -194,23 +194,6 @@
 .denile-editor__spacer {
   flex: 1;
 }
-.denile-danger {
-  padding: 10px;
-  font: inherit;
-  font-weight: 600;
-  color: var(--pid-state-closed);
-  background: transparent;
-  border: 1px solid var(--pid-state-closed);
-  border-radius: 6px;
-  cursor: pointer;
-}
-.denile-danger:hover {
-  background: color-mix(
-    in srgb,
-    var(--pid-state-closed) 12%,
-    transparent
-  );
-}
 
 /* Native dropdowns follow the theme instead of always opening white. */
 .denile-theme--dark .denile-field select {

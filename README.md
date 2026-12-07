@@ -93,8 +93,7 @@ DE-Nile/
 │   │   │   ├── diagram/         # Startup layout and shared editor node types
 │   │   │   ├── App.tsx          # Existing interactive diagram canvas
 │   │   │   ├── main.tsx         # Application entry and optional demo routing
-│   │   │   ├── ViewerDemo.tsx   # Simulated viewer integration example
-│   │   │   ├── demo.css         # Styles scoped to the optional demo
+│   │   │   ├── demo/           # No-login pipeline and viewer demos
 │   │   │   └── assets/          # Frontend image assets
 │   │   └── package.json         # Development server and frontend build commands
 │   ├── pid-viewer/              # @de-nile/pid-viewer npm package

@@ -56,3 +56,9 @@ export {
   type Orientation,
   type Rotation
 } from "./orientation";
+
+export {
+  SYMBOL_NODE_WIDTH,
+  symbolPorts,
+  symbolSizes
+} from "./symbolGeometry";

@@ -10,15 +10,14 @@ export type SymbolKind =
   | "pressureTransducer"
   | "tank";
 
-export type TankState = "full" | "half" | "empty";
+type TankState = "full" | "half" | "empty";
 
-export type PneumaticValveState =
-  "open" | "closedPV1" | "closedPV2";
+type PneumaticValveState = "open" | "closedPV1" | "closedPV2";
 
 export type ComponentVisualState =
   TankState | PneumaticValveState;
 
-export type SymbolNodeData = {
+type SymbolNodeData = {
   kind: SymbolKind;
   label: string;
   /** Tag ID shown at the start of the label, e.g. PV101. */

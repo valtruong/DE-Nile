@@ -32,7 +32,7 @@ const DEFAULT_PIPE = "#667085";
 /** A problem that stops the file from being imported at all. */
 export class ImportError extends Error {}
 
-export type ImportRow = {
+type ImportRow = {
   key: number; // position in the file
   originalTag: string | null; // the ID in the file, if usable
   originalKind: string | null; // as written, for "Unknown symbol"

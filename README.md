@@ -11,6 +11,16 @@ equipment states from the dashboard's data feed.
 - Product Owner: Stella Daoud
 - Software Lead: Emilia Vu
 
+## Live Demo
+
+[Open the hosted demo](https://de-nile.vercel.app/?pipelineDemo=1).
+No account is required. Choose **Continue as demo editor** to work
+with a sample diagram, or **Continue as demo admin** to open
+Users & Roles. Refreshing resets demo changes.
+
+[Open the deployed app](https://de-nile.vercel.app/) to sign in
+with a team account.
+
 ## Figma Storyboards 
 Last Edited September 25th
 https://www.figma.com/board/iaPyGWqb6cJUToBCncBMBn/NEW-DE-NILE-Database-Schema?node-id=10433-83&t=YiRadHOKKn3boyrd-1

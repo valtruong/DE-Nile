@@ -7,6 +7,9 @@ standalone editor.
 - Product Owner: Stella Daoud
 - Software Lead: Emilia Vu
 
+## Figma Storyboards 
+https://www.figma.com/board/iaPyGWqb6cJUToBCncBMBn/NEW-DE-NILE-Database-Schema?node-id=10433-83&t=YiRadHOKKn3boyrd-1
+
 ## Development
 
 Use Node.js 22.12+ (or a newer supported release).

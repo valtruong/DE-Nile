@@ -1,6 +1,6 @@
 import type { Reading, TelemetrySource } from "./telemetry";
 
-export type TopicReadings = Readonly<Record<string, Reading>>;
+type TopicReadings = Readonly<Record<string, Reading>>;
 const emptyReadings: TopicReadings = Object.freeze(
   Object.create(null)
 );

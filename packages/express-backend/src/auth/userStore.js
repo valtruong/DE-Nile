@@ -48,8 +48,6 @@ export async function createMongoUserStore(db) {
   await users.createIndex({ email: 1 }, { unique: true });
 
   return {
-    kind: "mongodb",
-
     async findByEmail(email) {
       return fromDoc(
         await users.findOne({ email: normalizeEmail(email) })
@@ -125,7 +123,7 @@ export function readUsers(usersFile) {
   return users;
 }
 
-export function writeUsers(usersFile, users) {
+function writeUsers(usersFile, users) {
   fs.mkdirSync(path.dirname(usersFile), { recursive: true });
   fs.writeFileSync(
     usersFile,
@@ -135,8 +133,6 @@ export function writeUsers(usersFile, users) {
 
 export function createJsonUserStore(usersFile) {
   return {
-    kind: "json",
-
     async findByEmail(email) {
       const wanted = normalizeEmail(email);
       return (

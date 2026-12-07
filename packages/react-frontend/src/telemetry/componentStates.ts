@@ -3,9 +3,9 @@ import type {
   SymbolKind
 } from "../diagram/types";
 
-export type SampleTelemetryValue = "open" | "closed";
+type SampleTelemetryValue = "open" | "closed";
 
-export type SampleTelemetry = Record<
+type SampleTelemetry = Record<
   string,
   SampleTelemetryValue | ComponentVisualState
 >;

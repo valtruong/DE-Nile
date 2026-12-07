@@ -24,7 +24,7 @@ const MERGE_MS = 400;
  * What counts as a change worth undoing: layout, names, orientation and
  * pipes. Selection, measured sizes and drag-in-progress are ignored.
  */
-export function signature(
+function signature(
   nodes: SymbolNode[],
   edges: DiagramEdge[],
   palette: LinePalette

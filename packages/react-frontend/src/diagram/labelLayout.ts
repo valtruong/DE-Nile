@@ -18,7 +18,7 @@ import {
   orientPoint,
   orientPosition
 } from "./orientation";
-import { NODE_WIDTH, portDefs, symbolSizes } from "./ports";
+import { NODE_WIDTH, portsFor, symbolSizeFor } from "./ports";
 
 type Point = { x: number; y: number };
 type Rect = { x: number; y: number; w: number; h: number };
@@ -36,7 +36,7 @@ const COST_OWN_PORT_SIDE = 100;
 
 /** The square symbol box inside the node wrapper, in canvas coordinates. */
 function symbolRect(node: SymbolNode): Rect {
-  const size = symbolSizes[node.data.kind];
+  const size = symbolSizeFor(node.data.kind);
   return {
     x: node.position.x + (NODE_WIDTH - size) / 2,
     y: node.position.y,
@@ -213,7 +213,7 @@ function portAnchor(
 ) {
   if (!handle) return undefined;
   const id = handle.replace(/-(source|target)$/, "");
-  const def = portDefs[node.data.kind].find(
+  const def = portsFor(node.data.kind).find(
     (port) => port.id === id
   );
   if (!def) return undefined;
@@ -221,10 +221,7 @@ function portAnchor(
     node.data.orientation
   );
   const s = symbolRect(node);
-  const point = orientPoint(
-    { x: def.left, y: def.top },
-    orientation
-  );
+  const point = orientPoint(def, orientation);
   return {
     x: s.x + (point.x / 100) * s.w,
     y: s.y + (point.y / 100) * s.h,
@@ -305,7 +302,7 @@ export function computeLabelSides(
         orientation
       );
       const ownPortSides = new Set(
-        portDefs[node.data.kind].map(
+        portsFor(node.data.kind).map(
           ({ position }) =>
             sideOf[orientPosition(position, orientation)]
         )

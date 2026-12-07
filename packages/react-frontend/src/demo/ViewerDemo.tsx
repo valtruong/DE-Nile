@@ -6,13 +6,14 @@ import {
   type PIDViewerHandle
 } from "@de-nile/pid-viewer";
 import teamConfig from "@de-nile/pid-viewer/team-example";
-const teamDiagram = parseDiagram(teamConfig);
-import { RiverDashPreviewLayout } from "./demo/RiverDashPreviewLayout";
-import { DiagramView } from "./components/DiagramView";
-import { simulatedBindings } from "./diagram/simulatedBindings";
-import { createSimulation } from "./diagram/simulatedTelemetry";
+import { RiverDashPreviewLayout } from "./RiverDashPreviewLayout";
+import { DiagramView } from "../components/DiagramView";
+import { simulatedBindings } from "../diagram/simulatedBindings";
+import { createSimulation } from "../diagram/simulatedTelemetry";
 import "@de-nile/pid-viewer/style.css";
-import "./demo.css";
+import "./viewerDemo.css";
+
+const teamDiagram = parseDiagram(teamConfig);
 
 /** Pause delivery to exercise stale-data handling without disconnecting the source. */
 export default function ViewerDemo({

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ROTATIONS } from "./orientation";
+import { symbolPorts } from "./symbolGeometry";
 
 const name = z.string().trim().min(1);
 const color = z
@@ -70,7 +71,7 @@ export const orientationSchema = z
   })
   .strict();
 
-export const equipmentSchema = z
+const equipmentSchema = z
   .object({
     id: name,
     kind: z.enum([
@@ -136,13 +137,6 @@ export const diagramSchema = z
         });
       equipmentIds.add(item.id);
     });
-    const ports: Record<string, string[]> = {
-      tank: ["top", "bottom"],
-      "pressure-transducer": ["bottom"],
-      engine: ["fuel-top", "oxidizer-top"],
-      "pneumatic-valve": ["left", "right"],
-      "check-valve": ["left", "right"]
-    };
     const connectionIds = new Set<string>();
     diagram.connections.forEach((edge, index) => {
       if (connectsToItself(edge)) {
@@ -170,8 +164,8 @@ export const diagramSchema = z
         if (
           item &&
           handle &&
-          !ports[item.kind]?.some(
-            (port) => handle === `${port}-${endpoint}`
+          !symbolPorts[item.kind].some(
+            (port) => handle === `${port.id}-${endpoint}`
           )
         ) {
           ctx.addIssue({

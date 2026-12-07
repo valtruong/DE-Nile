@@ -1,4 +1,4 @@
-<svg width="54" height="45" viewBox="0 0 54 45" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="52" height="45" viewBox="0 0 52 45" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <use xlink:href="#stroke0_5_4" fill="var(--pid-surface)"/>
 
   <mask id="stroke1_5_4" fill="white">
@@ -48,13 +48,8 @@
     mask="url(#stroke3_5_4)"
   />
 
-  <circle cx="2.5" cy="26.5" r="2.5" fill="var(--pid-stroke)"/>
+  <circle cx="4.5" cy="26.5" r="2.5" fill="var(--pid-stroke)"/>
   <circle cx="40.5" cy="25.5" r="2.5" fill="var(--pid-stroke)"/>
-
-  <path
-    d="M41 25.5H54"
-    stroke="var(--pid-stroke)"
-  />
 
   <defs>
     <path

@@ -1,4 +1,4 @@
-<svg width="52" height="36" viewBox="0 0 52 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="52" height="45" viewBox="0 0 52 45" fill="none" xmlns="http://www.w3.org/2000/svg">
   <mask id="path-1-inside-1_3_3" fill="black">
     <path d="M36 11.5C36 8.45001 34.8938 5.52494 32.9246 3.36827C30.9555 1.2116 28.2848 2.30268e-07 25.5 0C22.7152 -2.30268e-07 20.0445 1.2116 18.0754 3.36827C16.1062 5.52494 15 8.45001 15 11.5L25.5 11.5H36Z"/>
   </mask>
@@ -35,14 +35,14 @@
   />
 
   <circle
-    cx="2.5"
+    cx="4.5"
     cy="26.5"
     r="2.5"
     fill="var(--pid-stroke)"
   />
 
   <circle
-    cx="49.5"
+    cx="46.7"
     cy="26.5"
     r="2.5"
     fill="var(--pid-stroke)"

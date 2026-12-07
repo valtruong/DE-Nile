@@ -579,7 +579,6 @@ function DiagramCanvas({
             stroke: lineColor,
             strokeWidth: PIPE_WIDTH
           }}
-          elevateEdgesOnSelect
           nodesDraggable={canEdit}
           nodesConnectable={canEdit}
           elementsSelectable={canEdit}

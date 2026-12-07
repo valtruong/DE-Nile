@@ -8,6 +8,7 @@ standalone editor.
 - Software Lead: Emilia Vu
 
 ## Figma Storyboards 
+Last Edited September 25th
 https://www.figma.com/board/iaPyGWqb6cJUToBCncBMBn/NEW-DE-NILE-Database-Schema?node-id=10433-83&t=YiRadHOKKn3boyrd-1
 
 ## Development
